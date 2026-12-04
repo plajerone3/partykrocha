@@ -1,5 +1,5 @@
 // Network-first, cache fallback: the card still opens with no signal at the party.
-const CACHE = 'platinum-v2';
+const CACHE = 'platinum-v3';
 const CORE = ['./', 'index.html', 'party.json', 'face.jpg', 'face-placeholder.svg', 'apple-touch-icon.png', 'icon-192.png'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CORE)).catch(() => {})); self.skipWaiting(); });
 self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
