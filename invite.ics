@@ -1,0 +1,21 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//platinum-invite//DE
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:platinum-invite-2026-12-04@reichersberg
+DTSTAMP:20261204T131451Z
+DTSTART:20261204T183000Z
+DTEND:20261205T030000Z
+SUMMARY:Birthday Night · Reichersberg
+LOCATION:Hauptstraße 28\, Reichersberg
+DESCRIPTION:Gratis Nutella-Crêpes solange der Vorrat reicht · DJ & Musikwünsche · Eintritt 5 € (Typen 10 €) für frisch gemachte Nutella-Crêpes & Drinks · Parken: Beim Billa-Parkplatz · Chauffeur-Service / Abholung: +43 676 7507347
+URL:https://plajerone3.github.io/partykrocha/
+BEGIN:VALARM
+TRIGGER:-PT1H
+ACTION:DISPLAY
+DESCRIPTION:Heute Abend: Platinum Invitation
+END:VALARM
+END:VEVENT
+END:VCALENDAR

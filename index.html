@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0b0c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Platinum">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Platinum Invitation</title>
+<meta name="description" content="Deine persönliche Einladung. Nur heute Abend.">
+<meta property="og:title" content="Platinum Invitation · Nur heute Abend">
+<style>
+  :root {
+    --serif: "Didot", "Bodoni 72", "Bodoni MT", "Playfair Display", Georgia, serif;
+    --sans: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Segoe UI", Roboto, sans-serif;
+    --mono: "Courier New", ui-monospace, monospace;
+    /* portrait card: as tall as the screen allows */
+    --ch: min(82vh, 92vw * 1.586, 800px);
+    --ch: min(82svh, 92vw * 1.586, 800px);
+    --cw: calc(var(--ch) / 1.586);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: #0b0b0c; }
+  body {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.2vh;
+    min-height: 100svh; overflow: hidden;
+    font-family: var(--sans); -webkit-font-smoothing: antialiased;
+    background: radial-gradient(90% 60% at 50% 45%, #2a2b30 0%, #0b0b0c 70%);
+    padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+    -webkit-user-select: none; user-select: none;
+  }
+
+  .scene { perspective: 1400px; animation: arrive 1.2s cubic-bezier(.2,.8,.2,1) both; }
+  @keyframes arrive { from { transform: translateY(40px) scale(.94); } to { transform: none; } }
+
+  /* outer: tilt from gyro / mouse (smoothed in JS, no CSS transition) */
+  .tilt {
+    --rx: 0deg; --ry: 0deg; --mx: 30%; --my: 20%;
+    width: var(--cw); height: var(--ch);
+    transform-style: preserve-3d; -webkit-transform-style: preserve-3d;
+    transform: rotateX(var(--rx)) rotateY(var(--ry));
+    will-change: transform;
+  }
+  /* inner: the flip only */
+  .card {
+    position: relative; width: 100%; height: 100%;
+    font-size: calc(var(--cw) / 20);
+    transform-style: preserve-3d; -webkit-transform-style: preserve-3d;
+    transform: rotateY(0deg);
+    transition: transform .7s cubic-bezier(.45,0,.55,1);
+    cursor: pointer; -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation; -webkit-touch-callout: none;
+  }
+  .card.flipped { transform: rotateY(180deg); }
+  .side {
+    position: absolute; inset: 0; border-radius: 7% / 4.4%; overflow: hidden;
+    isolation: isolate;
+    -webkit-mask-image: -webkit-radial-gradient(white, black); /* Safari: keep rounded clip under 3D */
+    backface-visibility: hidden; -webkit-backface-visibility: hidden;
+    box-shadow: 0 40px 80px -24px rgba(0,0,0,.9), 0 14px 28px -12px rgba(0,0,0,.6),
+      inset 0 0 0 1px rgba(255,255,255,.55), inset 0 -2px 3px rgba(0,0,0,.18);
+    color: #3b3f45;
+    /* swap faces exactly when the card is edge-on (half of the .7s flip) */
+    transition: visibility 0s linear .35s;
+  }
+  .front { transform: rotateY(0deg); }
+  .back { transform: rotateY(180deg); visibility: hidden; }
+  .card.flipped .front { visibility: hidden; }
+  .card.flipped .back { visibility: visible; }
+  .side img { pointer-events: none; -webkit-user-drag: none; }
+
+  /* platinum */
+  .metal { position: absolute; inset: 0;
+    background: linear-gradient(155deg, #d9dce0 0%, #f6f7f8 14%, #b8bdc4 30%, #e9ebee 46%, #a9afb7 62%, #dfe2e6 78%, #b3b8bf 92%, #eceef0 100%); }
+  .brush { position: absolute; inset: 0; opacity: .55; mix-blend-mode: overlay;
+    background: repeating-linear-gradient(90deg, rgba(255,255,255,.35) 0 1px, rgba(0,0,0,.08) 1px 2px,
+      rgba(255,255,255,.12) 2px 3px, rgba(0,0,0,.14) 3px 4px, rgba(255,255,255,.22) 4px 6px, rgba(0,0,0,.05) 6px 7px); }
+  .guilloche { position: absolute; inset: 0; opacity: .42; mix-blend-mode: multiply;
+    background:
+      repeating-radial-gradient(ellipse 80% 55% at 50% 37%, transparent 0 .32em, rgba(110,116,124,.28) .32em .36em),
+      repeating-conic-gradient(from 0deg at 50% 37%, rgba(120,126,134,.16) 0 .6deg, transparent .6deg 3deg);
+    -webkit-mask: radial-gradient(ellipse 75% 45% at 50% 37%, #000 35%, transparent 78%);
+            mask: radial-gradient(ellipse 75% 45% at 50% 37%, #000 35%, transparent 78%); }
+  .sheen { position: absolute; inset: -20%; pointer-events: none; mix-blend-mode: soft-light;
+    background: radial-gradient(46% 38% at var(--mx) var(--my), rgba(255,255,255,.85), rgba(255,255,255,0) 70%),
+      linear-gradient(125deg, transparent 35%, rgba(255,255,255,.45) 48%, transparent 60%); }
+  .sweep { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: overlay;
+    background: linear-gradient(125deg, transparent 30%, rgba(255,255,255,.7) 46%, transparent 58%);
+    transform: translateY(-120%); animation: sweep 3.4s 1s ease-in-out; }
+  @keyframes sweep { to { transform: translateY(120%); } }
+
+  .engrave { color: #6b7078; text-shadow: 0 1px 0 rgba(255,255,255,.85), 0 -1px 0 rgba(0,0,0,.18); }
+  .emboss { color: #5a5f67; text-shadow: 0 1px 0 rgba(255,255,255,.95), 0 -1px 0 rgba(0,0,0,.28), 0 2px 2px rgba(0,0,0,.12); }
+
+  /* ---------- front ---------- */
+  .brand { position: absolute; left: 8%; top: 5.5%; line-height: 1; }
+  .brand .l1 { font-family: var(--serif); font-size: 1.6em; letter-spacing: .16em; }
+  .brand .l2 { display: block; margin-top: .5em; font-size: .52em; letter-spacing: .44em; font-weight: 600; }
+  .nfc { position: absolute; right: 8%; top: 6%; width: 1.3em; height: 1.3em; color: #7a7f87; filter: drop-shadow(0 1px 0 rgba(255,255,255,.8)); }
+
+  .medallion {
+    position: absolute; left: 50%; top: 37%; width: 56%; aspect-ratio: .84;
+    transform: translate(-50%, -50%); border-radius: 50%; overflow: hidden;
+    background: radial-gradient(circle at 50% 40%, #eef0f2, #b9bec5);
+    box-shadow: 0 0 0 .2em rgba(255,255,255,.65), 0 0 0 .38em rgba(105,110,118,.45), 0 0 0 .56em rgba(255,255,255,.4),
+      inset 0 .2em .5em rgba(0,0,0,.25);
+  }
+  .medallion img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%;
+    filter: grayscale(1) contrast(1.3) brightness(1.12); mix-blend-mode: multiply; }
+  .medallion .hatch { position: absolute; inset: 0; mix-blend-mode: screen; opacity: .55;
+    background: repeating-linear-gradient(118deg, rgba(255,255,255,.22) 0 1px, transparent 1px 3px); }
+  .medallion::after { content: ""; position: absolute; inset: 0; border-radius: 50%;
+    box-shadow: inset 0 0 0 .5em rgba(185,190,197,.55), inset 0 0 1.4em rgba(0,0,0,.25); }
+
+  .chip { position: absolute; left: 8%; top: 64%; width: 18%; aspect-ratio: 1.32; border-radius: 16%;
+    background: linear-gradient(135deg, #f3dc9a 0%, #c9a24f 35%, #f8e7b5 55%, #b38a3a 100%);
+    box-shadow: inset 0 0 0 1px rgba(110,80,20,.45), 0 1px 1px rgba(255,255,255,.6); }
+  .chip::before, .chip::after { content: ""; position: absolute; inset: 22% 0;
+    border-top: 1px solid rgba(110,80,20,.45); border-bottom: 1px solid rgba(110,80,20,.45); }
+  .chip::after { inset: 0 34%; border: 0; border-left: 1px solid rgba(110,80,20,.45); border-right: 1px solid rgba(110,80,20,.45); }
+  .place { position: absolute; right: 8%; top: 64.5%; text-align: right; line-height: 1.25; }
+  .place span { font-size: .55em; letter-spacing: .28em; font-weight: 600; }
+  .place b { display: block; font-family: var(--serif); font-weight: 400; font-size: 1.15em; letter-spacing: .06em; }
+
+  .number { position: absolute; left: 8%; right: 6%; top: 75%; white-space: nowrap;
+    font-family: "OCR A Std", var(--mono); font-weight: 700; font-size: 1.18em; letter-spacing: .1em; }
+  .meta { position: absolute; left: 8%; top: 83%; display: flex; gap: 1.4em;
+    font-family: var(--mono); font-weight: 700; font-size: .7em; letter-spacing: .08em; }
+  .meta small { font-family: var(--sans); font-size: .66em; letter-spacing: .12em; margin-right: .45em; vertical-align: .15em; }
+  .holder { position: absolute; left: 8%; bottom: 5.5%; max-width: 55%;
+    font-family: var(--mono); font-weight: 700; font-size: .82em; letter-spacing: .12em; text-transform: uppercase;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tag { position: absolute; right: 8%; bottom: 5.5%; font-size: .45em; letter-spacing: .26em; font-weight: 600; text-align: right; line-height: 1.6; }
+
+  /* ---------- back ---------- */
+  .stripe { position: absolute; left: 0; right: 0; top: 5%; height: 9%; background: linear-gradient(#1b1c1f, #2a2b2f 60%, #18191b); }
+  .sig { position: absolute; left: 8%; top: 17.5%; width: 57%; height: 7%;
+    background: repeating-linear-gradient(-45deg, #f6f3ea 0 .3em, #e9e3d3 .3em .6em);
+    border-radius: .15em; display: flex; align-items: center; padding-left: .6em; box-shadow: inset 0 0 0 1px rgba(0,0,0,.08); }
+  .sig span { font-family: "Snell Roundhand", "Brush Script MT", "Segoe Script", cursive; font-size: 1.3em; color: #1d2a55; transform: rotate(-3deg); white-space: nowrap; }
+  .cvv { position: absolute; left: 69%; right: 6%; top: 17.6%; font-family: var(--mono); font-weight: 700; font-size: .74em; white-space: nowrap; color: #3b3f45; line-height: 1.1; }
+  .cvv .r { display: flex; justify-content: space-between; align-items: baseline; gap: .4em; }
+  .cvv small { font-family: var(--sans); font-size: .58em; letter-spacing: .14em; color: #6b7078; }
+
+  .info { position: absolute; left: 8%; right: 8%; top: 28.5%; bottom: 4.5%; display: flex; flex-direction: column; }
+  .info h2 { font-family: var(--serif); font-weight: 400; font-size: 1.86em; letter-spacing: .05em; line-height: 1; margin-bottom: .45em; white-space: nowrap; }
+  .perk { display: flex; gap: .55em; align-items: baseline; font-size: .82em; line-height: 1.28; color: #2f3338; margin-bottom: .5em; }
+  .perk i { font-style: normal; font-size: .7em; color: #7a7f87; transform: translateY(-.1em); }
+  .perk b { font-weight: 700; }
+  .perk span { color: #555a61; }
+  .rule { height: 1px; margin: .35em 0 .65em; background: linear-gradient(90deg, rgba(0,0,0,.18), rgba(0,0,0,0)); box-shadow: 0 1px 0 rgba(255,255,255,.7); }
+  .kv { display: grid; grid-template-columns: 4.9em 1fr; row-gap: .55em; align-items: baseline; }
+  .kv dt { font-size: .46em; letter-spacing: .24em; font-weight: 700; color: #737880; }
+  .kv dd { font-size: .8em; line-height: 1.3; color: #2f3338; font-weight: 600; }
+  .kv a { color: inherit; text-decoration: none; border-bottom: 1px solid rgba(47,51,56,.35); }
+  .fine { margin-top: auto; padding-top: .6em; font-size: .52em; line-height: 1.5; color: #60656c; letter-spacing: .02em; }
+
+  .hint { color: #6f6d69; font-size: 11px; letter-spacing: .22em; text-transform: uppercase; transition: opacity .4s; }
+
+  @media (prefers-reduced-motion: reduce) { .scene, .sweep { animation: none; } }
+</style>
+</head>
+<body>
+  <div class="scene">
+   <div class="tilt" id="tilt">
+    <div class="card" id="card" role="button" tabindex="0" aria-label="Einladungskarte, tippen zum Umdrehen">
+
+      <div class="side front">
+        <div class="metal"></div><div class="brush"></div><div class="guilloche"></div>
+        <div class="brand engrave"><span class="l1">PLATINUM</span><span class="l2">INVITATION</span></div>
+        <svg class="nfc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M7 8.5a5 5 0 0 1 0 7M10.5 6a8.5 8.5 0 0 1 0 12M14 3.5a12 12 0 0 1 0 17"/></svg>
+        <div class="medallion">
+          <img id="portrait" src="face.jpg" alt="" onerror="this.onerror=null;this.src='face-placeholder.svg'">
+          <div class="hatch"></div>
+        </div>
+        <div class="chip"></div>
+        <div class="place engrave"><span data-f="placeUpper">REICHERSBERG</span><b data-f="year">2026</b></div>
+        <div class="number emboss" data-f="cardNumber">+43 676 750 7347</div>
+        <div class="meta engrave"><div><small>GÜLTIG</small><span data-f="validShort">04/12</span></div><div><small>NUR</small>HEUTE</div></div>
+        <div class="holder engrave">VIP GUEST</div>
+        <div class="tag engrave">CRÊPES<br>DJ · DRINKS</div>
+        <div class="sheen"></div><div class="sweep"></div>
+      </div>
+
+      <div class="side back">
+        <div class="metal"></div><div class="brush"></div>
+        <div class="stripe"></div>
+        <div class="sig"><span data-f="host">JB</span></div>
+        <div class="cvv"><div class="r"><small>MÄDELS</small>5 €</div><div class="r"><small>TYPEN</small>10 €</div></div>
+        <div class="info">
+          <h2 class="emboss">PARTYKROCHA</h2>
+          <div class="perk"><i>◆</i><div><b>Gratis Nutella-Crêpes</b> <span>solange der Vorrat reicht</span></div></div>
+          <div class="perk"><i>◆</i><div><b>DJ</b> <span>Musikwünsche erwünscht</span></div></div>
+          <div class="perk"><i>◆</i><div><b>Eintritt 5 €</b> <span>(Typen 10 €)</span> <span>dafür frische Nutella-Crêpes &amp; Drinks</span></div></div>
+          <div class="rule"></div>
+          <dl class="kv">
+            <dt>WANN</dt><dd data-f="when">Heute · ab 19:30</dd>
+            <dt>WO</dt><dd><a id="mapLink" href="#" target="_blank" rel="noopener" data-f="addr">Hauptstraße 28, Reichersberg</a></dd>
+            <dt id="parkK">PARKEN</dt><dd id="parkV" data-f="parking">Beim Billa-Parkplatz</dd>
+            <dt id="telK">CHAUFFEUR</dt><dd id="telV"><a id="telLink" href="#" data-f="phoneDisplay">+43 676 7507347</a><br><a id="waLink" href="#" target="_blank" rel="noopener">Abholung per WhatsApp</a></dd>
+          </dl>
+          <p class="fine">Nicht übertragbar. Außer an Freundinnen &mdash; bring sie mit.</p>
+        </div>
+        <div class="sheen"></div>
+      </div>
+
+    </div>
+   </div>
+  </div>
+  <p class="hint" id="hint">Tippen zum Umdrehen</p>
+
+<script>
+(async function () {
+  const $ = (s) => document.querySelector(s);
+  const card = $('#card');
+  let P = {};
+  try { P = await (await fetch('party.json', { cache: 'no-store' })).json(); } catch (e) {}
+  P = Object.assign({ host: 'JB', date: '2026-12-04', start: '19:30', place: 'Reichersberg' }, P);
+
+  const [Y, M, D] = P.date.split('-');
+  const dt = new Date(+Y, +M - 1, +D);
+  const isToday = new Date().toDateString() === dt.toDateString();
+  const wd = dt.toLocaleDateString('de-AT', { weekday: 'short' }).replace('.', '');
+  const addr = [P.address, P.place].filter(Boolean).join(', ');
+  const tel = (P.contactPhone || '').replace(/[^+\d]/g, '');
+  const F = {
+    placeUpper: P.place.toUpperCase(),
+    year: Y,
+    cardNumber: P.cardNumber,
+    validShort: `${D}/${M}`,
+    host: P.host,
+    when: `${isToday ? 'Heute' : wd + ' ' + D + '.' + M + '.'} · ab ${P.start}`,
+    addr,
+    parking: P.parking,
+    phoneDisplay: P.contactPhoneDisplay || P.contactPhone,
+  };
+  document.querySelectorAll('[data-f]').forEach((el) => { const v = F[el.dataset.f]; if (v) el.textContent = v; });
+
+  const isApple = /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent);
+  const q = encodeURIComponent(addr + ', Österreich');
+  $('#mapLink').href = isApple ? 'https://maps.apple.com/?q=' + q : 'https://www.google.com/maps/search/?api=1&query=' + q;
+  if (!P.parking) { $('#parkK').remove(); $('#parkV').remove(); }
+  if (tel) {
+    $('#telLink').href = 'tel:' + tel;
+    $('#waLink').href = 'https://wa.me/' + tel.replace('+', '') + '?text=' +
+      encodeURIComponent('Hi! Ich hab deine Platinum-Einladung 👑 Kannst du mich zur Party abholen? Ich bin hier: ');
+  } else { $('#telK').remove(); $('#telV').remove(); }
+
+  // links on the back work without flipping the card
+  document.querySelectorAll('.back a').forEach((a) => a.addEventListener('click', (e) => e.stopPropagation()));
+
+  // ---- flip ----
+  const tiltEl = $('#tilt');
+  let lastFlip = 0;
+  const flip = () => {
+    const now = Date.now(); if (now - lastFlip < 250) return; lastFlip = now; // ignore ghost double-taps
+    card.classList.toggle('flipped'); $('#hint').style.opacity = 0;
+  };
+  let asked = false;
+  card.addEventListener('click', () => {
+    if (!asked) { asked = true; const DOE = window.DeviceOrientationEvent;
+      if (DOE && typeof DOE.requestPermission === 'function') DOE.requestPermission().catch(() => {}); }
+    flip();
+  });
+  card.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip(); } });
+
+  // ---- tilt: smoothed, relative to how the phone is held, aware of screen rotation ----
+  const clamp = (v) => Math.max(-1, Math.min(1, v));
+  const target = { x: 0, y: 0 }, cur = { x: 0, y: 0 };
+  let base = null;
+  const screenAngle = () => (screen.orientation && typeof screen.orientation.angle === 'number')
+    ? screen.orientation.angle : (window.orientation || 0);
+  const resetBase = () => { base = null; target.x = target.y = 0; };
+  window.addEventListener('orientationchange', resetBase);
+  if (screen.orientation) screen.orientation.addEventListener('change', resetBase);
+  window.addEventListener('deviceorientation', (e) => {
+    if (e.beta == null || e.gamma == null) return;
+    const a = ((screenAngle() % 360) + 360) % 360;
+    let x, y;
+    if (a === 90) { x = e.beta; y = -e.gamma; }
+    else if (a === 270) { x = -e.beta; y = e.gamma; }
+    else if (a === 180) { x = -e.gamma; y = -e.beta; }
+    else { x = e.gamma; y = e.beta; }
+    if (!base || Math.abs(x - base.x) > 60 || Math.abs(y - base.y) > 60) base = { x, y }; // first reading / gimbal flip
+    base.x += (x - base.x) * 0.015; base.y += (y - base.y) * 0.015;                       // slowly re-centre
+    target.x = clamp((x - base.x) / 20);
+    target.y = clamp((y - base.y) / 20);
+  });
+  card.addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'mouse') return;
+    const r = tiltEl.getBoundingClientRect();
+    target.x = clamp(((e.clientX - r.left) / r.width) * 2 - 1);
+    target.y = clamp(((e.clientY - r.top) / r.height) * 2 - 1);
+  });
+  card.addEventListener('pointerleave', () => { target.x = target.y = 0; });
+  (function loop() {
+    cur.x += (target.x - cur.x) * 0.12; cur.y += (target.y - cur.y) * 0.12;
+    tiltEl.style.setProperty('--ry', (cur.x * 10).toFixed(2) + 'deg');
+    tiltEl.style.setProperty('--rx', (-cur.y * 7).toFixed(2) + 'deg');
+    tiltEl.style.setProperty('--mx', (50 + cur.x * 45).toFixed(1) + '%');
+    tiltEl.style.setProperty('--my', (40 + cur.y * 45).toFixed(1) + '%');
+    requestAnimationFrame(loop);
+  })();
+
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+{
+  "siteUrl": "https://plajerone3.github.io/partykrocha",
+  "eventName": "Birthday Night",
+  "tagline": "Die legendärste Geburtstagsparty, die Reichersberg je gesehen hat.",
+  "host": "JB",
+  "date": "2026-12-04",
+  "start": "19:30",
+  "end": "04:00",
+  "place": "Reichersberg",
+  "address": "Hauptstraße 28",
+  "parking": "Beim Billa-Parkplatz",
+  "contactPhone": "+436767507347",
+  "googleWalletUrl": "",
+  "apple": {
+    "passTypeIdentifier": "",
+    "teamIdentifier": ""
+  },
+  "google": {
+    "issuerId": ""
+  },
+  "contactPhoneDisplay": "+43 676 7507347",
+  "cardNumber": "+43 676 750 7347"
+}

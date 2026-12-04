@@ -1,0 +1,9 @@
+/invite.pkpass
+  Content-Type: application/vnd.apple.pkpass
+  Cache-Control: no-cache
+/invite.ics
+  Content-Type: text/calendar; charset=utf-8
+/party.json
+  Cache-Control: no-cache
+/sw.js
+  Cache-Control: no-cache
